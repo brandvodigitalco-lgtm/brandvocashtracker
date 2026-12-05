@@ -47,7 +47,7 @@ async function load(){
  const d=await api('GET','data',null,true);
  if(d.error){
   me=null;db={opening:0,items:[]};$('#rows').textContent='';$('#users').textContent='';
-  if(d.status===401){const a=await api('GET','auth',null,true);setup=!!a.setup;$('#authTitle').textContent=setup?'Create the admin account':'Sign in to Cash Manager';$('#authBtn').textContent=setup?'Create admin account ↗':'Sign in ↗';$('#setupNote').hidden=!setup;$('#login [name=password]').autocomplete=setup?'new-password':'current-password';return show('auth')}
+  if(d.status===401){const a=await api('GET','auth',null,true);if(a.error){show('none');return say('The app cannot reach its database: '+a.error+' Check DATABASE_URL in Vercel and redeploy.')}setup=!!a.setup;$('#authTitle').textContent=setup?'Create the admin account':'Sign in to Cash Manager';$('#authBtn').textContent=setup?'Create admin account ↗':'Sign in ↗';$('#setupNote').hidden=!setup;$('#login [name=password]').autocomplete=setup?'new-password':'current-password';return show('auth')}
   if(d.status===403){show('pending');return say('Your account has no access right now. Ask an admin to give you the staff role.')}
   return say('Could not load data: '+d.error)}
  me=d.me;cats=d.categories;users=d.users||[];
