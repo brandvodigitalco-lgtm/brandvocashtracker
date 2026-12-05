@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#06050b">
+<meta name="robots" content="noindex,nofollow">
+<title>Brandvo Cash Manager</title>
+<link rel="icon" href="https://brandvodigital.com/logo-mark.png">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <a class="brand" href="https://brandvodigital.com/"><img src="https://brandvodigital.com/logo-full.png" alt="Brandvo"></a>
+  <nav><button class="tab on" data-v="dash">Transactions</button><button class="tab" data-v="sum">Summary</button><button class="tab" data-v="data">Data</button></nav>
+</header>
+<main>
+  <section class="hero">
+    <p class="eyebrow">Brandvo Co · Cash in hand tracker</p>
+    <h1>Cash in <span class="grad">Hand.</span></h1>
+    <div class="big" id="cash">₹0.00</div>
+    <div class="stats">
+      <div class="card"><small>Total income</small><b id="inc" class="g"></b></div>
+      <div class="card"><small>Total expenses</small><b id="exp" class="r"></b></div>
+      <div class="card"><small>Opening balance</small><b id="open"></b></div>
+    </div>
+  </section>
+
+  <div id="dash" class="view">
+    <form class="card" id="form">
+      <h2 id="formTitle">Add entry</h2>
+      <div class="toggle"><label><input type="radio" name="type" value="Income"><span>Income</span></label><label><input type="radio" name="type" value="Expense" checked><span>Expense</span></label></div>
+      <div class="grid">
+        <label>Date<input type="date" name="date" required></label>
+        <label>Amount (₹)<input type="number" name="amount" step="0.01" min="0.01" inputmode="decimal" required></label>
+        <label>Category<select name="category" required></select></label>
+        <label>Description<input name="desc" required maxlength="120" placeholder="e.g. brandvo meta ad"></label>
+        <label class="wide">Notes<input name="notes" maxlength="200" placeholder="Optional"></label>
+      </div>
+      <div class="actions"><button class="btn primary" id="save">Add entry ↗</button><button type="button" class="btn ghost" id="cancel" hidden>Cancel</button></div>
+    </form>
+    <div class="card">
+      <h2>Transactions</h2>
+      <div class="filters"><input id="q" type="search" placeholder="Search"><input id="month" type="month"><select id="ftype"><option value="">All types</option><option>Income</option><option>Expense</option></select></div>
+      <div class="scroll"><table><thead><tr><th>Date</th><th>Description</th><th>Category</th><th class="n">Income</th><th class="n">Expense</th><th class="n">Cash in hand</th><th></th></tr></thead><tbody id="rows"></tbody></table></div>
+    </div>
+  </div>
+
+  <div id="sum" class="view" hidden>
+    <div class="card"><h2>By category</h2><div class="scroll"><table><thead><tr><th>Category</th><th class="n">Income</th><th class="n">Expense</th><th class="n">Net</th></tr></thead><tbody id="cats"></tbody></table></div></div>
+    <div class="card"><h2>By month</h2><div class="scroll"><table><thead><tr><th>Month</th><th class="n">Income</th><th class="n">Expense</th><th class="n">Net</th></tr></thead><tbody id="months"></tbody></table></div></div>
+  </div>
+
+  <div id="data" class="view" hidden>
+    <div class="card">
+      <h2>Your data</h2>
+      <p>Entries are saved in this browser only. Export a backup regularly, and import it to move to another device.</p>
+      <label class="inline">Opening balance (₹)<input type="number" id="opening" step="0.01"></label>
+      <div class="actions"><label class="btn primary">Import backup<input type="file" id="file" accept=".json" hidden></label><button class="btn ghost" id="json">Export backup</button><button class="btn ghost" id="csv">Export CSV</button></div>
+    </div>
+  </div>
+</main>
+<script src="app.js"></script>
+</body>
+</html>
