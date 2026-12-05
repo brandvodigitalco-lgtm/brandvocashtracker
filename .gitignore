@@ -1,3 +1,4 @@
 private/
 .vercel/
 *.png
+node_modules/
