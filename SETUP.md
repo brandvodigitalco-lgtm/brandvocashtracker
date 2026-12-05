@@ -12,18 +12,19 @@ Everything runs inside the Brandvo Vercel account. No other service is needed.
 3. **Create the tables.** Storage → your database → Open in Neon → SQL Editor. Paste and run
    `db/setup.sql`. Then paste and run `private/existing-entries.sql` from your own copy of the project
    (it is not on GitHub). It is safe to run twice. Check: `select count(*) from transactions;` returns 20.
-4. **Create your account.** Open the site and click "Create account". It starts as pending.
-5. **Make yourself admin.** In the Neon SQL Editor, run (with your email, in lower case):
-   `update users set role='admin' where email='you@example.com';`
-6. Refresh the site. Staff create their own accounts; you approve them in the Admin tab.
+4. **Create the admin account straight away.** Open the site. While no account exists, it shows
+   "Create the admin account". Enter your email and a strong password. That account is the admin, and
+   from then on the page only offers "Sign in". Do this right after step 3, before sharing the link.
+5. **Add your team.** Admin tab → Users → enter their email, a temporary password and a role → Add user.
+   Tell them the password yourself. Nobody can create their own account.
 
-Roles: pending sees nothing. Staff see all entries, add entries, and edit or delete their own.
+Roles: pending sees nothing (use it to block someone). Staff see all entries, add entries, and edit or delete their own.
 Admin can do everything, plus manage users, categories, opening balance and backups.
 
 Notes
-- There is no email confirmation or password reset by email. If someone forgets their password,
-  delete their row in the Neon SQL Editor (`delete from users where email='...';`) and they sign up again;
-  their entries stay. The last admin can't be deleted or demoted.
+- There is no public sign-up and no email. If someone forgets their password, an admin uses
+  "Reset password" in the Admin tab. Removing a user keeps their entries. The last admin can't be
+  removed or demoted.
 - Ten wrong passwords for one email lock that email for 15 minutes.
 - Never put `DATABASE_URL` in code or in GitHub. It lives only in Vercel's environment variables.
 

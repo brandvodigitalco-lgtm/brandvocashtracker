@@ -1,4 +1,5 @@
-// GET: who is signed in. POST {action: signup|login|logout, email, password}.
+// GET: who is signed in, and whether first-time setup is still open.
+// POST {action: setup|login|logout, email, password}. There is no public sign-up: admins add users.
 import { q, route, HttpError, hashPassword, checkPassword, startSession, endSession, currentUser, cleanEmail } from './_lib/core.js';
 
 const MAX_FAILS = 10, WINDOW = '15 minutes';
@@ -6,16 +7,18 @@ const MAX_FAILS = 10, WINDOW = '15 minutes';
 export default route(['GET', 'POST'], async (req, res, b) => {
   if (req.method === 'GET') {
     const me = await currentUser(req);
-    if (!me) throw new HttpError(401, 'Please sign in.');
-    return { me };
+    if (me) return { me, setup: false };
+    const [{ n }] = await q(`select count(*)::int n from users`);
+    return { me: null, setup: n === 0 };
   }
   if (b.action === 'logout') { await endSession(req, res); return { ok: true }; }
   const email = cleanEmail(b.email), password = String(b.password ?? '');
   if (password.length < 8 || password.length > 200) throw new HttpError(400, 'Password must be 8 to 200 characters.');
 
-  if (b.action === 'signup') {
-    const [u] = await q(`insert into users(email,pass_hash) values($1,$2) on conflict(email) do nothing returning id,email,role`, [email, await hashPassword(password)]);
-    if (!u) throw new HttpError(409, 'An account with this email already exists. Sign in instead.');
+  if (b.action === 'setup') {
+    // Only works while there are no users at all: the very first account becomes the admin.
+    const [u] = await q(`insert into users(email,pass_hash,role) select $1,$2,'admin' where not exists(select 1 from users) returning id,email,role`, [email, await hashPassword(password)]);
+    if (!u) throw new HttpError(403, 'Setup is already done. Sign in, or ask your admin for an account.');
     await startSession(res, u.id);
     return { me: u };
   }

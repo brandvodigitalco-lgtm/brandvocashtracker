@@ -17,11 +17,12 @@
 </header>
 <main>
   <section id="auth" class="card narrow" hidden>
-    <p class="eyebrow">Brandvo Co</p><h2>Sign in to Cash Manager</h2>
+    <p class="eyebrow">Brandvo Co</p><h2 id="authTitle">Sign in to Cash Manager</h2>
+    <p id="setupNote" hidden>First-time setup: create the admin account. After this, only people you add in the Admin tab can sign in.</p>
     <form id="login">
       <label>Email<input type="email" name="email" required autocomplete="email"></label>
       <label>Password<input type="password" name="password" required minlength="8" autocomplete="current-password"></label>
-      <div class="actions"><button class="btn primary" value="in">Sign in ↗</button><button class="btn ghost" value="up">Create account</button></div>
+      <div class="actions"><button class="btn primary" id="authBtn">Sign in ↗</button></div>
     </form>
   </section>
   <p id="msg" class="card narrow" role="status" hidden></p>
@@ -63,7 +64,9 @@
   </div>
 
   <div id="admin" class="view" hidden>
-    <div class="card"><h2>Users</h2><p>New accounts stay pending until you give them a role.</p><div class="scroll"><table><thead><tr><th>Email</th><th>Role</th></tr></thead><tbody id="users"></tbody></table></div></div>
+    <div class="card"><h2>Users</h2><p>Only people you add here can sign in. Staff add entries and change their own; admins can do everything. Set someone to pending to block them.</p>
+      <form id="userForm" class="filters"><input name="email" type="email" placeholder="Email" required autocomplete="off"><input name="password" type="password" placeholder="Temporary password (8+)" required minlength="8" autocomplete="new-password"><select name="role"><option>staff</option><option>admin</option></select><button class="btn primary">Add user</button></form>
+      <div class="scroll"><table><thead><tr><th>Email</th><th>Role</th><th></th></tr></thead><tbody id="users"></tbody></table></div></div>
     <div class="card"><h2>Categories</h2><form id="catForm" class="filters"><input name="name" placeholder="New category" required maxlength="60"><button class="btn primary">Add</button></form><div id="catList" class="chips"></div></div>
     <div class="card"><h2>Settings and backup</h2>
       <label class="inline">Opening balance (₹)<input type="number" id="opening" step="0.01"></label>

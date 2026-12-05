@@ -1,5 +1,5 @@
 const $=s=>document.querySelector(s),form=$('#form');
-let db={opening:0,items:[]},editing=null,me=null,cats=[],users=[];
+let db={opening:0,items:[]},editing=null,me=null,cats=[],users=[],setup=false;
 function clean(d){if(!d||!Array.isArray(d.items))throw Error('bad file');return{opening:Number(d.opening)||0,items:d.items.map(i=>{const amount=Number(i.amount);if(!/^\d{4}-\d{2}-\d{2}$/.test(i.date)||!(amount>0)||!['Income','Expense'].includes(i.type))throw Error('bad entry');return{ref:String(i.ref||i.id||crypto.randomUUID()),date:i.date,type:i.type,amount,category:String(i.category||'Miscellaneous'),description:String(i.desc??i.description??''),notes:String(i.notes||'')}})}}
 const money=v=>{v=Math.round(v*100)/100;const s='₹'+Math.abs(v).toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2});return v<0?'('+s+')':s};
 const cell=(tr,text,cls)=>{const td=tr.insertCell();td.textContent=text;if(cls)td.className=cls;return td};
@@ -47,8 +47,8 @@ async function load(){
  const d=await api('GET','data',null,true);
  if(d.error){
   me=null;db={opening:0,items:[]};$('#rows').textContent='';$('#users').textContent='';
-  if(d.status===401)return show('auth');
-  if(d.status===403){show('pending');return say(d.error+' Refresh this page after approval.')}
+  if(d.status===401){const a=await api('GET','auth',null,true);setup=!!a.setup;$('#authTitle').textContent=setup?'Create the admin account':'Sign in to Cash Manager';$('#authBtn').textContent=setup?'Create admin account ↗':'Sign in ↗';$('#setupNote').hidden=!setup;$('#login [name=password]').autocomplete=setup?'new-password':'current-password';return show('auth')}
+  if(d.status===403){show('pending');return say('Your account has no access right now. Ask an admin to give you the staff role.')}
   return say('Could not load data: '+d.error)}
  me=d.me;cats=d.categories;users=d.users||[];
  db={opening:Number(d.opening),items:d.transactions.map(r=>({id:r.id,ref:r.ref,owner:r.created_by,date:r.date,type:r.type,amount:Number(r.amount),category:r.category,desc:r.description,notes:r.notes}))};
@@ -58,12 +58,14 @@ async function load(){
 }
 function show(w){say('');$('#auth').hidden=w!=='auth';$('#app').hidden=w!=='app';$('.hero').hidden=w!=='app';$('#nav').hidden=w==='auth';document.querySelectorAll('.tab[data-v]').forEach(t=>t.style.display=w==='app'?'':'none')}
 function renderAdmin(){
- const u=$('#users');u.textContent='';for(const p of users){const tr=u.insertRow();cell(tr,p.email+(p.id===me.id?' (you)':''));const s=document.createElement('select');s.setAttribute('aria-label','Role for '+p.email);for(const r of['pending','staff','admin'])s.add(new Option(r));s.value=p.role;s.onchange=async()=>{if(confirm('Make '+p.email+' '+s.value+'?'))await api('POST','admin',{action:'role',id:p.id,role:s.value});await load()};cell(tr,'').append(s)}
+ const u=$('#users');u.textContent='';for(const p of users){const tr=u.insertRow();cell(tr,p.email+(p.id===me.id?' (you)':''));const s=document.createElement('select');s.setAttribute('aria-label','Role for '+p.email);for(const r of['pending','staff','admin'])s.add(new Option(r));s.value=p.role;s.onchange=async()=>{if(confirm('Make '+p.email+' '+s.value+'?'))await api('POST','admin',{action:'role',id:p.id,role:s.value});await load()};cell(tr,'').append(s);
+  const a=cell(tr,'');if(p.id!==me.id){for(const[n,f]of[['Reset password',async()=>{const pw=prompt('New password for '+p.email+' (8+ characters):');if(pw&&await api('POST','admin',{action:'resetPassword',id:p.id,password:pw}))alert('Password changed. Tell '+p.email+' the new password.')}],['Remove',async()=>{if(confirm('Remove '+p.email+'? They can no longer sign in. Their entries stay.')&&await api('POST','admin',{action:'removeUser',id:p.id}))await load()}]]){const btn=document.createElement('button');btn.className='icon';btn.textContent=n;btn.onclick=f;a.append(btn)}}}
  const l=$('#catList');l.textContent='';for(const c of cats){const b=document.createElement('button');b.className='btn ghost';b.textContent=c.name+' ✕';b.setAttribute('aria-label','Remove '+c.name);b.onclick=async()=>{if(confirm('Remove category "'+c.name+'"? Existing entries keep it.')){await api('POST','admin',{action:'removeCategory',name:c.name});await load()}};l.append(b)}
 }
 $('#catForm').onsubmit=async e=>{e.preventDefault();const f=e.target,name=f.elements[0].value.trim();if(name&&await api('POST','admin',{action:'addCategory',name})){f.reset();await load()}};
-$('#login').onsubmit=async e=>{e.preventDefault();const f=Object.fromEntries(new FormData(e.target));say('Please wait…');const up=e.submitter&&e.submitter.value==='up';
- const r=await api('POST','auth',{action:up?'signup':'login',email:f.email,password:f.password},true);
+$('#userForm').onsubmit=async e=>{e.preventDefault();const f=Object.fromEntries(new FormData(e.target));if(await api('POST','admin',{action:'addUser',...f})){e.target.reset();await load()}};
+$('#login').onsubmit=async e=>{e.preventDefault();const f=Object.fromEntries(new FormData(e.target));say('Please wait…');
+ const r=await api('POST','auth',{action:setup?'setup':'login',email:f.email,password:f.password},true);
  if(r.error)return say(r.error);e.target.reset();await load()};
 $('#logout').onclick=async()=>{await api('POST','auth',{action:'logout'},true);reset();$('.tab[data-v=dash]').click();await load()};
 reset();$('.hero').hidden=true;load();

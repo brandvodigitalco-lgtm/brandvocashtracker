@@ -13,7 +13,8 @@ Brandvo team can add income and expenses, see cash in hand, and manage it from a
 
 ## Current state (5 Dec 2026)
 - `app/`: current version. Static HTML/CSS/JS in `app/public/`, Vercel functions in `app/api/`
-  (email+password login, HttpOnly session cookie, roles enforced in the API), Neon Postgres via
+  (email+password login, no public sign-up: first visitor creates the admin while the users
+  table is empty, then admins add users; HttpOnly session cookie; roles enforced in the API), Neon Postgres via
   `DATABASE_URL`. No build step. Supabase was dropped at the owner's request.
 - `app-local/`: earlier browser-only version (localStorage). Superseded; kept for reference.
 - NOT deployed. No Neon database yet.
@@ -45,7 +46,7 @@ Space Grotesk headings, Inter body, pill buttons. Logo is loaded from brandvodig
 2. Deploy `app/` to Vercel. The Chrome login seen so far (note3tws-alt) offered only a
    "MoonPadel" team; the owner rejected it. Confirm the Brandvo account before deploying.
    An upload of the old version was left undeployed on Vercel's New Project screen.
-3. Create the first admin (SQL in SETUP.md), test with real accounts.
+3. Create the first admin on the site right after the database is set up, test with real accounts.
 4. Possibly: Indian digit grouping already applies in the app (en-IN); the sheet still uses 100,000 style.
 5. Data to review with the owner: the ₹10,000 "kitchen gallary" income is under
    Freelancer/Contractor, and the ₹1,970 hosting expense is under Project Fee. Do not change unasked.

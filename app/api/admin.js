@@ -1,11 +1,32 @@
-// Admin-only actions: user roles, categories, opening balance, backup import.
-import { q, route, requireRole, cleanText, cleanEntry, HttpError } from './_lib/core.js';
+// Admin-only actions: users, categories, opening balance, backup import.
+import { q, route, requireRole, cleanText, cleanEntry, cleanEmail, hashPassword, HttpError } from './_lib/core.js';
+
+const ROLES = ['pending', 'staff', 'admin'];
+const password = v => { const p = String(v ?? ''); if (p.length < 8 || p.length > 200) throw new HttpError(400, 'Password must be 8 to 200 characters.'); return p; };
 
 export default route(['POST'], async (req, res, b) => {
-  await requireRole(req, ['admin']);
+  const me = await requireRole(req, ['admin']);
   switch (b.action) {
+    case 'addUser': {
+      if (!ROLES.includes(b.role)) throw new HttpError(400, 'Unknown role.');
+      const [u] = await q(`insert into users(email,pass_hash,role) values($1,$2,$3) on conflict(email) do nothing returning id`, [cleanEmail(b.email), await hashPassword(password(b.password)), b.role]);
+      if (!u) throw new HttpError(409, 'A user with this email already exists.');
+      return { ok: true };
+    }
+    case 'resetPassword': {
+      const rows = await q(`update users set pass_hash=$2 where id::text=$1 returning id`, [String(b.id), await hashPassword(password(b.password))]);
+      if (!rows.length) throw new HttpError(404, 'User not found.');
+      if (rows[0].id !== me.id) await q(`delete from sessions where user_id=$1`, [rows[0].id]);
+      return { ok: true };
+    }
+    case 'removeUser': {
+      if (String(b.id) === me.id) throw new HttpError(400, 'You cannot remove your own account.');
+      const rows = await q(`delete from users where id::text=$1 returning id`, [String(b.id)]);
+      if (!rows.length) throw new HttpError(404, 'User not found.');
+      return { ok: true };
+    }
     case 'role': {
-      if (!['pending', 'staff', 'admin'].includes(b.role)) throw new HttpError(400, 'Unknown role.');
+      if (!ROLES.includes(b.role)) throw new HttpError(400, 'Unknown role.');
       const rows = await q(`update users set role=$2 where id::text=$1 returning id`, [String(b.id), b.role]);
       if (!rows.length) throw new HttpError(404, 'User not found.');
       return { ok: true };
