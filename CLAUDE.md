@@ -12,18 +12,22 @@ Brandvo team can add income and expenses, see cash in hand, and manage it from a
 - Deploy to Vercel using the Brandvo browser/account.
 
 ## Current state (5 Dec 2026)
-- `app/`: current version. Static HTML/CSS/JS + Supabase (auth, Postgres, row-level security). No build step.
+- `app/`: current version. Static HTML/CSS/JS in `app/public/`, Vercel functions in `app/api/`
+  (email+password login, no public sign-up: first visitor creates the admin while the users
+  table is empty, then admins add users; HttpOnly session cookie; roles enforced in the API), Neon Postgres via
+  `DATABASE_URL`. No build step. Supabase was dropped at the owner's request.
 - `app-local/`: earlier browser-only version (localStorage). Superseded; kept for reference.
-- NOT deployed. No Supabase project is configured; `app/config.js` holds placeholders.
-- Tested only against a local Postgres with a mocked Supabase auth schema, and a mocked
-  supabase-js client in Playwright. Never run against a real Supabase project.
+- NOT deployed. No Neon database yet.
+- Tested against a throwaway local Postgres (`tests/api.test.mjs`) and a local browser smoke test.
+  Never run against the real Neon database.
 - The Google Sheet's $ formatting was changed to ₹ (display only, no conversion).
 
 ## Layout
-- `app/`            deploy this folder only
-- `db/setup.sql`    schema, roles, policies, default categories (run once)
+- `app/`            deploy this folder only (Vercel Root Directory = `app`)
+- `app/public/`     static site; `app/api/` serverless endpoints; `app/api/_lib/` shared code
+- `db/setup.sql`    schema, last-admin trigger, default categories (run once in Neon)
 - `private/`        real financial data: never deploy or commit
-- `tests/`          `ui_test.py` (Playwright), `run_db_test.sh` (throwaway Postgres only)
+- `tests/`          `api.test.mjs` (node --test, throwaway Postgres only)
 - `SETUP.md`        go-live steps
 
 ## Roles
@@ -38,12 +42,11 @@ Background #06050b. Gradient 100deg: #3a2bff, #a21fd6 45%, #ec1fbd 70%, #ff8a1f.
 Space Grotesk headings, Inter body, pill buttons. Logo is loaded from brandvodigital.com.
 
 ## Open items
-1. Create the Supabase project, run the SQL, fill `app/config.js` (anon/publishable key only,
-   never the service_role or secret key).
+1. Add a Neon database from the Vercel project's Storage tab, run the SQL (see SETUP.md).
 2. Deploy `app/` to Vercel. The Chrome login seen so far (note3tws-alt) offered only a
    "MoonPadel" team; the owner rejected it. Confirm the Brandvo account before deploying.
    An upload of the old version was left undeployed on Vercel's New Project screen.
-3. Set the Supabase Auth Site URL, create the first admin, test with real accounts.
+3. Create the first admin on the site right after the database is set up, test with real accounts.
 4. Possibly: Indian digit grouping already applies in the app (en-IN); the sheet still uses 100,000 style.
 5. Data to review with the owner: the ₹10,000 "kitchen gallary" income is under
    Freelancer/Contractor, and the ₹1,970 hosting expense is under Project Fee. Do not change unasked.
